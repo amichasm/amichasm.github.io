@@ -627,6 +627,7 @@
       // Embedded content (like the game) only loads when opened
       $$("iframe[data-src]", dlg).forEach((f) => { if (!f.src) f.src = f.dataset.src; });
       dlg.showModal();
+      $$(".count", dlg).forEach(countUp);
     });
   });
   $$("dialog").forEach((dlg) => {

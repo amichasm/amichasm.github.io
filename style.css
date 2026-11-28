@@ -382,6 +382,75 @@ main {
 .cert-close:hover { background: var(--accent-soft); color: var(--accent); }
 @media (max-width: 720px) { .certs { border-radius: 18px; } }
 
+/* Certification card: tag | name + meta | link */
+.certs {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 18px;
+  width: 100%; border-radius: 20px; padding: 16px 22px 16px 16px;
+}
+.certs:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cert-main { display: grid; gap: 6px; min-width: 0; }
+.cert-name { font-weight: 600; font-size: 1rem; line-height: 1.3; }
+.cert-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: .86rem; }
+.cert-view { white-space: nowrap; transition: translate .25s var(--ease); }
+.certs:hover .cert-view { translate: 4px 0; }
+@media (max-width: 720px) {
+  .certs { grid-template-columns: 1fr; justify-items: start; padding: 16px; }
+}
+
+/* Certification pill: perfect-score badge */
+.cert-score {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-soft); color: var(--accent); border-radius: 999px;
+  padding: 3px 12px; font-size: .78rem; font-weight: 700;
+}
+.cert-score::before { content: "★"; font-size: .85em; }
+
+/* Certificate + score report pop-up */
+.cert-dialog--results { width: min(1080px, 94vw); padding: 22px; }
+.cert-layout { display: grid; gap: 22px; align-items: start; }
+@media (min-width: 860px) { .cert-layout { grid-template-columns: 1.15fr 1fr; } }
+.cert-doc { margin: 0; }
+.cert-doc figcaption { margin-top: 12px; font-size: .88rem; color: var(--muted); text-align: center; }
+.score-report {
+  background: linear-gradient(160deg, var(--accent-soft), #fff 70%);
+  border: 1px solid var(--border); border-radius: 16px; padding: 22px 22px 18px;
+}
+.score-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.score-report h3 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; line-height: 1.2; margin: 6px 0 10px; text-align: center; }
+.score-big { display: flex; justify-content: center; align-items: baseline; gap: 8px; margin: 0; }
+.cert-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.score-big strong { font-family: var(--serif); font-weight: 400; font-size: 3.4rem; line-height: 1; color: var(--accent); }
+.score-big span { color: var(--muted); font-weight: 600; }
+.score-gauge {
+  position: relative; height: 10px; border-radius: 999px; margin: 14px 0 26px;
+  background: rgba(201, 63, 116, .12);
+}
+.score-fill {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--purple), var(--accent));
+  transform-origin: left; transform: scaleX(1);
+}
+.score-pass { position: absolute; top: -4px; bottom: -4px; left: var(--at); width: 2px; background: var(--text); opacity: .55; }
+.score-pass i {
+  position: absolute; top: 100%; left: 50%; translate: -50% 4px; white-space: nowrap;
+  font-style: normal; font-size: .7rem; font-weight: 600; color: var(--muted);
+}
+.score-note { margin: 0 0 14px; font-size: .9rem; color: var(--text); }
+.score-sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.score-sections li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: .86rem; }
+.score-sections b { color: var(--accent); }
+.score-sections em { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: rgba(201, 63, 116, .12); overflow: hidden; }
+.score-sections em i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--accent)); transform-origin: left; }
+.js:not(.reduce) .cert-dialog[open] .score-fill { animation: barFill 1.5s var(--ease) .2s both; }
+.js:not(.reduce) .cert-dialog[open] .score-sections em i { animation: barFill .9s var(--ease) calc(.45s + var(--i) * .12s) both; }
+.js:not(.reduce) .cert-dialog[open] .score-sections li { animation: popIn .5s var(--ease-pop) calc(.35s + var(--i) * .12s) both; }
+.score-official {
+  display: inline-block; margin-top: 16px; font-size: .88rem;
+  border-bottom: 1px solid transparent; transition: border-color .2s;
+}
+.score-official:hover, .score-official:focus-visible { border-color: currentColor; }
+@keyframes barFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* Tags */
 .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
 .tags li {

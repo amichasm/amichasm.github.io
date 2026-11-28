@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261128" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261128" defer></script>
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span></span></div>
@@ -144,13 +144,39 @@
       <div class="skill-graph" id="skill-graph" data-reveal="up" role="img" aria-label="Interactive map of skills across computer science, economics, and design"></div>
       <button type="button" class="certs" data-reveal="up" data-dialog="cert-dialog" aria-haspopup="dialog" aria-controls="cert-dialog">
         <span class="cert-tag">Certification</span>
-        <span class="cert-name">Microsoft Office Specialist: Word Associate (Microsoft 365 Apps) · 2024</span>
-        <span class="cert-view">View certificate →</span>
+        <span class="cert-main">
+          <span class="cert-name">Microsoft Office Specialist: Word Associate</span>
+          <span class="cert-meta">Microsoft 365 Apps · 2024 <span class="cert-score">Perfect score · 1000/1000</span></span>
+        </span>
+        <span class="cert-view">View certificate &amp; results →</span>
       </button>
-      <dialog class="cert-dialog" id="cert-dialog" aria-label="Microsoft Office Specialist certificate">
+      <dialog class="cert-dialog cert-dialog--results" id="cert-dialog" aria-label="Microsoft Office Specialist certificate and exam results">
         <form method="dialog"><button class="cert-close" aria-label="Close certificate">×</button></form>
-        <img src="images/mos-word-certificate.jpg" alt="Microsoft Office Specialist certificate: Word Associate, Microsoft 365 Apps, awarded to Amy Munoz on June 4, 2024" loading="lazy" />
-        <p>Verify at <a href="https://verify.certiport.com" target="_blank" rel="noopener">verify.certiport.com</a> with code <strong>5qmJ-4wvo</strong></p>
+        <div class="cert-layout">
+          <figure class="cert-doc">
+            <img src="images/mos-word-certificate.jpg" alt="Microsoft Office Specialist certificate: Word Associate, Microsoft 365 Apps, awarded to Amy Munoz on June 4, 2024" loading="lazy" />
+            <figcaption>Verify at <a href="https://verify.certiport.com" target="_blank" rel="noopener">verify.certiport.com</a> with code <strong>5qmJ-4wvo</strong></figcaption>
+          </figure>
+          <section class="score-report" aria-labelledby="score-title">
+            <p class="score-kicker">Certiport exam score report</p>
+            <h3 id="score-title">Microsoft Word (Microsoft 365 Apps)</h3>
+            <p class="score-big"><strong class="count" data-to="1000">1000</strong><span>/ 1000</span></p>
+            <div class="score-gauge" role="img" aria-label="Score of 1000 out of 1000; passing score is 700">
+              <span class="score-fill"></span>
+              <span class="score-pass" style="--at: 70%"><i>Pass · 700</i></span>
+            </div>
+            <p class="score-note">A perfect score, with 100% in every section of the exam. Taken June 4, 2024.</p>
+            <ul class="score-sections">
+              <li style="--i:0"><span>Manage Documents</span><b>100%</b><em><i></i></em></li>
+              <li style="--i:1"><span>Insert and Format Text, Paragraphs, and Sections</span><b>100%</b><em><i></i></em></li>
+              <li style="--i:2"><span>Manage Tables and Lists</span><b>100%</b><em><i></i></em></li>
+              <li style="--i:3"><span>Create and Manage References</span><b>100%</b><em><i></i></em></li>
+              <li style="--i:4"><span>Insert and Format Graphic Elements</span><b>100%</b><em><i></i></em></li>
+              <li style="--i:5"><span>Manage Document Collaboration</span><b>100%</b><em><i></i></em></li>
+            </ul>
+            <a class="score-official" href="images/mos-word-score-report.png" target="_blank" rel="noopener">View the official Certiport score report →</a>
+          </section>
+        </div>
       </dialog>
       <!-- Edit the skills list in script.js (search for "SKILLS") -->
       <ul class="sr-only">
