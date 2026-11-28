@@ -598,6 +598,14 @@ main {
 }
 .js .timeline.is-filtered li.dim[data-group][data-reveal] { opacity: .3; filter: grayscale(.8); }
 .timeline.is-filtered li.dim:hover { translate: none; }
+/* Roles that span two areas: two-tone stripe and dot */
+.tl-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.timeline li.g-mix {
+  border-left: 1px solid var(--border); padding-left: 25px;
+  background: linear-gradient(var(--purple), var(--accent)) left / 4px 100% no-repeat, var(--surface);
+}
+.timeline li.g-mix.reached::before { background: linear-gradient(135deg, var(--purple), var(--accent)); box-shadow: 0 0 0 2px var(--purple); }
+.timeline li.g-mix::before { left: -45px; }
 
 /* Contact */
 .contact { text-align: center; padding-bottom: 120px; }

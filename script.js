@@ -648,7 +648,7 @@
         k.setAttribute("aria-pressed", on);
       });
       timeline.classList.toggle("is-filtered", g !== "all");
-      $$("li[data-group]", timeline).forEach((li) => li.classList.toggle("dim", g !== "all" && li.dataset.group !== g));
+      $$("li[data-group]", timeline).forEach((li) => li.classList.toggle("dim", g !== "all" && !li.dataset.group.split(" ").includes(g)));
     });
   });
 
