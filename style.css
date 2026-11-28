@@ -970,3 +970,7 @@ main {
 
 .phone-only { display: none; }
 @media (max-width: 720px) { .desk-only { display: none; } .phone-only { display: inline; } }
+
+/* Never let anything (slide-in animations, sparkles) widen the page sideways on phones */
+body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
