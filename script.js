@@ -22,11 +22,13 @@
   toggle.addEventListener("click", () => {
     const open = links.classList.toggle("open");
     toggle.setAttribute("aria-expanded", open);
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   });
   $$("a", links).forEach((a) =>
     a.addEventListener("click", () => {
       links.classList.remove("open");
       toggle.setAttribute("aria-expanded", false);
+      toggle.setAttribute("aria-label", "Open menu");
     })
   );
 
@@ -399,7 +401,7 @@
   /* ---------- Skills: interactive force graph ---------- */
   function skillGraph() {
     const el = $("#skill-graph");
-    if (!el || !hasD3) return;
+    if (!el) return;
 
     // HUBS: the three areas. SKILLS: each skill lists the area(s) it belongs to:
     // "cs" = Computer Science, "econ" = Economics, "design" = Design & Communications.
@@ -419,6 +421,43 @@
       ["UX Design", ["cs", "design"]], ["Usability Testing", ["cs", "design"]], ["Data Visualization", ["cs", "design"]],
       ["Market Research", ["econ", "design"]], ["Marketing", ["econ", "design"]],
     ];
+    // Phones get a tidy grouped list instead of the bubble map (shown/hidden in CSS)
+    const NAMES = { cs: "Computer Science", econ: "Economics", design: "Design & Communications" };
+    const SHORT = { cs: "CS", econ: "Econ", design: "Design" };
+    const groupsEl = document.createElement("div");
+    groupsEl.className = "skill-groups";
+    groupsEl.setAttribute("aria-hidden", "true"); // the screen-reader list already covers this
+    const addGroup = (cls, title, items) => {
+      const box = document.createElement("div");
+      box.className = `sg sg-${cls}`;
+      box.innerHTML = '<h3><i></i><span></span></h3><ul></ul>';
+      $("h3 span", box).textContent = title;
+      items.forEach(([name, tag]) => {
+        const li = document.createElement("li");
+        li.textContent = name;
+        if (tag) { const t = document.createElement("small"); t.textContent = tag; li.appendChild(t); }
+        $("ul", box).appendChild(li);
+      });
+      groupsEl.appendChild(box);
+    };
+    ["cs", "econ", "design"].forEach((g) =>
+      addGroup(g, NAMES[g], SKILLS.filter(([, gs]) => gs.length === 1 && gs[0] === g).map(([n]) => [n])));
+    addGroup("multi", "Where they overlap",
+      SKILLS.filter(([, gs]) => gs.length > 1).map(([n, gs]) => [n, gs.map((g) => SHORT[g]).join(" + ")]));
+    el.after(groupsEl);
+    let i = 0;
+    $$("li", groupsEl).forEach((li) => li.style.setProperty("--d", `${(i++ % 12) * 40}ms`));
+    if ("IntersectionObserver" in window) {
+      $$(".sg", groupsEl).forEach((box) => {
+        const io = new IntersectionObserver(([e]) => {
+          if (e.isIntersecting) { box.classList.add("in"); io.disconnect(); }
+        }, { threshold: 0.2 });
+        io.observe(box);
+      });
+    } else $$(".sg", groupsEl).forEach((b) => b.classList.add("in"));
+
+    if (!hasD3) return;
+
     const nodes = [
       ...HUBS.map((h) => ({ ...h, hub: true, g: h.id })),
       ...SKILLS.map(([id, groups], i) => ({ id, groups, g: groups.length > 1 ? "multi" : groups[0], ph: i * 1.7 })),
@@ -677,6 +716,227 @@
     };
     heartBtn.addEventListener("pointerenter", spawn);
     heartBtn.addEventListener("pointermove", spawn);
+  }
+
+  /* ---------- Beyond: music notes float up from the singing card ---------- */
+  const sing = $(".interest-sing");
+  if (sing && hasD3 && !reduce) {
+    const vis = $(".interest-visual", sing);
+    let lastNote = 0;
+    const note = () => {
+      const now = performance.now();
+      if (now - lastNote < 260) return;
+      lastNote = now;
+      d3.select(vis).append("span")
+        .attr("class", "float-note").attr("aria-hidden", "true")
+        .text(["\u266A", "\u266B", "\u266C"][Math.floor(Math.random() * 3)])
+        .style("left", `${20 + Math.random() * 60}%`).style("top", "60%").style("opacity", 1)
+        .transition().duration(1400 + Math.random() * 500).ease(d3.easeCubicOut)
+        .style("top", `${-5 - Math.random() * 15}%`).style("opacity", 0)
+        .style("transform", `translateX(${(Math.random() - 0.5) * 60}px) rotate(${(Math.random() - 0.5) * 50}deg)`)
+        .remove();
+    };
+    sing.addEventListener("pointerenter", note);
+    sing.addEventListener("pointermove", note);
+  }
+
+  /* ---------- Beyond: makeup shade picker ---------- */
+  const glam = $(".interest-glam");
+  if (glam) {
+    const label = $(".glam-shade", glam);
+    $$(".swatch", glam).forEach((sw) => {
+      sw.addEventListener("click", () => {
+        $$(".swatch", glam).forEach((o) => { o.classList.toggle("active", o === sw); o.setAttribute("aria-pressed", o === sw); });
+        glam.style.setProperty("--c", sw.style.getPropertyValue("--c"));
+        label.textContent = sw.dataset.name;
+        label.classList.remove("pop"); void label.offsetWidth; label.classList.add("pop");
+      });
+    });
+  }
+
+  /* ---------- Beyond: record player ("my current favorite tunes") ----------
+     Edit this list to change the records. Album art and 30-second previews are
+     looked up automatically from Apple Music by title + artist. */
+  const TUNES = [
+    {"title": "Alguien Que Te Amaba", "artist": "KAROL G", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/59/54/0f/59540f4d-338b-d752-7f03-8a9ed3947874/mzaf_15005249266867167792.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2b/66/b2/2b66b26c-ab23-faa1-c4ee-06fa2cce8f76/26UM1IM00558.rgb.jpg/600x600bb.jpg"},
+    {"title": "expectations (remix)", "artist": "Olivia Rodrigo ft. Chappell Roan", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/da/c7/d9/dac7d988-f12e-1d34-d4c4-7dd4f4845609/mzaf_17539801478792412522.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d2/3c/b2/d23cb283-5f3e-7433-bc41-86c7d77c4503/26UM1IM29619.rgb.jpg/600x600bb.jpg"},
+    {"title": "DtMF", "artist": "Bad Bunny", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/ea/9c/d9ea9c1c-4b31-c448-0882-f9bae822e1fd/mzaf_3206041669449949150.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/5e/7e/905e7ed5-a8fa-a8f3-cd06-0028fdf3afaa/199066342442.jpg/600x600bb.jpg"},
+    {"title": "Stand By Me", "artist": "Ben E. King", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/18/ad/fb/18adfbac-3fbd-756c-d259-6daf41f902f2/mzaf_12768986125082088263.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/46/75/80/467580f9-1f8d-5c80-ac48-34e0f1a56816/081227297060.jpg/600x600bb.jpg"},
+    {"title": "hate that i made you love me", "artist": "Ariana Grande", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cd/fb/65/cdfb65fe-7d80-abde-0153-d698d1e7bde1/mzaf_14991009929085569283.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/56/f4/96/56f49612-02dd-83f4-44fe-d2118cc70707/26UMGIM51129.rgb.jpg/600x600bb.jpg"},
+    {"title": "Wicked Game", "artist": "Chris Isaak", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/30/3c/a0/303ca009-d505-1f07-6289-b46a9eb1b0bf/mzaf_3033174643477317223.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/67/e9/0f/67e90f2d-c229-3572-5f0f-d615dfeaa652/00792755800553_Cover.jpg/600x600bb.jpg"},
+  ];
+  const tunesDlg = $("#tunes-dialog");
+  if (tunesDlg) {
+    const svg = $(".turntable", tunesDlg);
+    const arm = $(".tonearm", svg);
+    const vinyl = $(".vinyl", svg);
+    const labelArt = $(".label-art", svg);
+    const labelBg = $(".label-bg", svg);
+    const audio = $(".tunes-audio", tunesDlg);
+    const playBtn = $(".tunes-play", tunesDlg);
+    const nowTitle = $(".now-title", tunesDlg);
+    const nowArtist = $(".now-artist", tunesDlg);
+    const wrap = $(".turntable-wrap", tunesDlg);
+    const LABELS = ["#c93f74", "#8a4fb8", "#d06d45", "#b0577f", "#6d3f95", "#e07a9b"];
+    const START = 21, END = 36, PLAY_MIN = 13, MAX = 38; // tonearm angles (degrees)
+    let cur = -1, angle = 0, playing = false, dragging = false, ready = false, lastFloat = 0;
+
+    const setArm = (a, settle) => {
+      angle = a;
+      arm.classList.toggle("settle", !!settle);
+      arm.style.transform = `rotate(${a}deg)`;
+    };
+    const setPlaying = (on) => {
+      playing = on;
+      svg.classList.toggle("playing", on);
+      playBtn.textContent = on ? "❚❚ Lift the needle" : "▶ Drop the needle";
+    };
+    const stop = (toRest) => {
+      audio.pause();
+      setPlaying(false);
+      if (toRest) setArm(0, true);
+    };
+    const play = () => {
+      const t = TUNES[cur];
+      if (!t || !t.preview) { nowArtist.textContent = "Preview unavailable for this one"; setArm(0, true); return; }
+      audio.play().then(() => { setPlaying(true); requestAnimationFrame(tick); })
+        .catch(() => { setPlaying(false); setArm(0, true); });
+    };
+    function tick() {
+      if (!playing) return;
+      if (!dragging && audio.duration) setArm(START + (END - START) * (audio.currentTime / audio.duration));
+      const now = performance.now();
+      if (hasD3 && !reduce && now - lastFloat > 650) {
+        lastFloat = now;
+        d3.select(wrap).append("span").attr("class", "tunes-float").attr("aria-hidden", "true")
+          .text(["♪", "♫", "♬"][Math.floor(Math.random() * 3)])
+          .style("left", `${35 + Math.random() * 25}%`).style("top", "35%").style("opacity", 1)
+          .transition().duration(1600).ease(d3.easeCubicOut)
+          .style("top", "-4%").style("opacity", 0)
+          .style("transform", `translateX(${(Math.random() - 0.5) * 120}px) rotate(${(Math.random() - 0.5) * 50}deg)`)
+          .remove();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const loadRecord = (i) => {
+      if (i === cur) return;
+      stop(true);
+      cur = i;
+      const t = TUNES[i];
+      $$(".record", tunesDlg).forEach((r) => {
+        const on = +r.dataset.i === i;
+        r.classList.toggle("active", on);
+        r.setAttribute("aria-pressed", on);
+      });
+      labelBg.setAttribute("fill", LABELS[i % LABELS.length]);
+      if (t.art) labelArt.setAttribute("href", t.art); else labelArt.removeAttribute("href");
+      audio.src = t.preview || "";
+      playBtn.disabled = !t.preview;
+      nowTitle.textContent = t.title;
+      nowArtist.textContent = t.preview ? t.artist + " · drag the needle onto the record" : t.artist;
+      vinyl.classList.remove("swap"); void vinyl.getBBox(); vinyl.classList.add("swap");
+    };
+
+    const buildRecords = () => {
+      const half = Math.ceil(TUNES.length / 2);
+      TUNES.forEach((t, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "record";
+        b.dataset.i = i;
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", `${t.title} by ${t.artist}`);
+        b.innerHTML = '<span class="sleeve"><span class="disc"></span><img class="cover" alt="" /></span><span class="rec-title"></span><span class="rec-artist"></span>';
+        $(".rec-title", b).textContent = t.title;
+        $(".rec-artist", b).textContent = t.artist;
+        b.addEventListener("click", () => loadRecord(i));
+        $(i < half ? ".crate-left" : ".crate-right", tunesDlg).appendChild(b);
+      });
+    };
+
+    const lookup = (t, i) =>
+      (t.preview && t.art ? Promise.resolve() : fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=1&term=${encodeURIComponent(t.title + " " + t.artist)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          const hit = d.results && d.results[0];
+          if (hit) {
+            t.preview = t.preview || hit.previewUrl;
+            t.art = t.art || (hit.artworkUrl100 || "").replace("100x100bb", "600x600bb");
+          }
+        })
+        .catch(() => {}))
+        .then(() => {
+          const img = $(`.record[data-i="${i}"] .cover`, tunesDlg);
+          if (img && t.art) img.src = t.art;
+          if (i === cur) { const c = cur; cur = -1; loadRecord(c); }
+        });
+
+    const init = () => {
+      if (ready) return;
+      ready = true;
+      buildRecords();
+      loadRecord(0);
+      TUNES.forEach(lookup);
+    };
+    $$('[data-dialog="tunes-dialog"]').forEach((b) => b.addEventListener("click", init));
+    tunesDlg.addEventListener("close", () => stop(true));
+    audio.addEventListener("ended", () => { stop(true); audio.currentTime = 0; });
+
+    // Drag the tonearm: drop it on the record to play (where you drop it sets the spot in the song)
+    const toSvg = (e) => {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const p = toSvg(e);
+      const a = Math.atan2(-(p.x - 345), p.y - 55) * 180 / Math.PI;
+      setArm(Math.max(0, Math.min(MAX, a)));
+    };
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      arm.classList.remove("dragging");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      const t = TUNES[cur];
+      if (angle >= PLAY_MIN && t && t.preview) {
+        // A fresh drop always starts the song from the top (the needle lands on the outer groove);
+        // moving the needle while a song is already playing skips through it.
+        const a = playing ? Math.max(START, Math.min(END, angle)) : START;
+        setArm(a, true);
+        const seek = () => { audio.currentTime = playing && audio.duration ? ((a - START) / (END - START)) * audio.duration * 0.98 : 0; };
+        if (audio.readyState >= 1) seek(); else audio.addEventListener("loadedmetadata", seek, { once: true });
+        audio.muted = false;
+        if (audio.paused) play();
+        else if (!playing) { setPlaying(true); requestAnimationFrame(tick); }
+      } else {
+        if (angle >= PLAY_MIN && t) nowArtist.textContent = t.art ? "Preview unavailable for this one" : "Still loading, try again in a second";
+        audio.muted = false;
+        stop(true);
+      }
+    };
+    arm.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      arm.classList.add("dragging");
+      arm.classList.remove("settle");
+      e.preventDefault();
+      // Start the audio (muted) right now, inside the click, so browsers allow it to play on drop
+      const t = TUNES[cur];
+      if (!playing && t && t.preview) { audio.muted = true; audio.play().catch(() => {}); }
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", release);
+      window.addEventListener("pointercancel", release);
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (playing) { stop(true); return; }
+      setArm(START, true);
+      setTimeout(play, reduce ? 0 : 650);
+    });
   }
 
   /* ---------- Instagram carousels: arrows scroll one "page" of posts ---------- */

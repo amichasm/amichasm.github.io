@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261128d" />
+  <link rel="stylesheet" href="style.css?v=20261128k" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="script.js?v=20261128d" defer></script>
+  <script src="script.js?v=20261128k" defer></script>
 </head>
 <body>
   <!-- ========== INTRO SCREEN: "still in progress" note (edit or delete this block when the site is done) ========== -->
@@ -59,7 +59,7 @@
   <!-- ========== NAV ========== -->
   <header class="nav">
     <a href="#top" class="logo">Amy<span>.</span></a>
-    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav>
       <ul class="nav-links">
         <li><a href="#about">About</a></li>
@@ -68,6 +68,7 @@
         <li><a href="#projects">Projects</a></li>
         <li><a href="#social">Social</a></li>
         <li><a href="#experience">Experience</a></li>
+        <li><a href="#beyond">Beyond</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
@@ -180,7 +181,7 @@
     <section id="skills" class="section">
       <p class="chapter thread-anchor" data-reveal="fade"><span>Chapter 02</span> Toolkit</p>
       <h2 data-reveal="words">Skills across disciplines.</h2>
-      <p class="section-intro" data-reveal="up">Hover over a skill to see which areas it belongs to, or drag the bubbles to explore. Skills between two areas draw on both.</p>
+      <p class="section-intro" data-reveal="up"><span class="desk-only">Hover over a skill to see which areas it belongs to, or drag the bubbles to explore. Skills between two areas draw on both.</span><span class="phone-only">My skills across computer science, economics, and design, including the ones where those areas overlap.</span></p>
       <div class="skill-graph" id="skill-graph" data-reveal="up" role="img" aria-label="Interactive map of skills across computer science, economics, and design"></div>
       <button type="button" class="certs" data-reveal="up" data-dialog="cert-dialog" aria-haspopup="dialog" aria-controls="cert-dialog">
         <span class="cert-tag">Certification</span>
@@ -530,13 +531,135 @@
     <div class="bridge visitor">
       <div class="bubble-wrap" data-reveal="pop">
         <span class="who">You</span>
+        <p class="bubble" data-type>Okay, but what do you do for fun?</p>
+      </div>
+    </div>
+
+    <!-- Conversation: Amy -->
+    <div class="bridge amy">
+      <span class="avatar thread-anchor" aria-hidden="true"></span>
+      <div class="bubble-wrap" data-reveal="pop">
+        <span class="who">Amy</span>
+        <p class="bubble" data-type>So glad you asked! Here's a little more about me, off the clock.</p>
+      </div>
+    </div>
+
+    <!-- ========== CHAPTER 7: BEYOND THE SCREEN (personality / interests) ========== -->
+    <section id="beyond" class="section">
+      <p class="chapter thread-anchor" data-reveal="fade"><span>Chapter 07</span> Off the clock</p>
+      <h2 data-reveal="words">Beyond the screen.</h2>
+      <p class="section-intro" data-reveal="up">When I'm not coding or designing, here's where you'll find me.</p>
+      <!-- To add an interest: copy one <article class="interest card"> and change the text -->
+      <div class="interests" data-stagger>
+        <article class="interest card interest-sing" data-reveal="left">
+          <div class="interest-visual" aria-hidden="true">
+            <span class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <p class="interest-kicker">Music</p>
+          <h3>Singing</h3>
+          <p>Singing is one of my favorite ways to express myself. It's where I unwind, have fun, and get creative in a completely different way.</p>
+          <button type="button" class="tunes-open" data-dialog="tunes-dialog" aria-haspopup="dialog" aria-controls="tunes-dialog"><span aria-hidden="true">🎧</span> Click to hear my current favorite tunes!</button>
+        </article>
+        <article class="interest card interest-glam" data-reveal="right">
+          <div class="interest-visual" aria-hidden="true">
+            <span class="glam-shade">Rose</span>
+          </div>
+          <p class="interest-kicker">Beauty</p>
+          <h3>Makeup</h3>
+          <p>I love makeup as an art form: playing with color, trying new techniques, and building a look from start to finish.</p>
+          <div class="swatches" role="group" aria-label="Pick a shade">
+            <button type="button" class="swatch active" style="--c:#c93f74" data-name="Rose" aria-label="Rose" aria-pressed="true"></button>
+            <button type="button" class="swatch" style="--c:#b0577f" data-name="Mauve" aria-label="Mauve" aria-pressed="false"></button>
+            <button type="button" class="swatch" style="--c:#8e2847" data-name="Berry" aria-label="Berry" aria-pressed="false"></button>
+            <button type="button" class="swatch" style="--c:#e88a6f" data-name="Peach" aria-label="Peach" aria-pressed="false"></button>
+            <button type="button" class="swatch" style="--c:#c8957c" data-name="Nude" aria-label="Nude" aria-pressed="false"></button>
+            <button type="button" class="swatch" style="--c:#8a4fb8" data-name="Plum" aria-label="Plum" aria-pressed="false"></button>
+          </div>
+          <p class="swatch-hint">Tap a shade to try it on ✨</p>
+        </article>
+        <article class="interest card interest-travel" data-reveal="up">
+          <div class="interest-visual" aria-hidden="true">
+            <svg class="flight" viewBox="0 0 300 110">
+              <path id="flight-path" class="route" d="M22 86 C 70 8, 128 12, 150 56 S 236 104, 278 30" />
+              <g transform="translate(22 86)"><g class="pin"><path d="M0 0C-6-8-9-12-9-17a9 9 0 1 1 18 0c0 5-3 9-9 17z" /><circle cy="-17" r="3.5" /></g></g>
+              <g transform="translate(150 56)"><g class="pin" style="animation-delay:-.6s"><path d="M0 0C-6-8-9-12-9-17a9 9 0 1 1 18 0c0 5-3 9-9 17z" /><circle cy="-17" r="3.5" /></g></g>
+              <g transform="translate(278 30)"><g class="pin" style="animation-delay:-1.2s"><path d="M0 0C-6-8-9-12-9-17a9 9 0 1 1 18 0c0 5-3 9-9 17z" /><circle cy="-17" r="3.5" /></g></g>
+              <g class="plane">
+                <path d="M11 0L-9-8l4 8-4 8z" />
+                <animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#flight-path" /></animateMotion>
+              </g>
+            </svg>
+          </div>
+          <p class="interest-kicker">Adventure</p>
+          <h3>Traveling</h3>
+          <p>I love exploring new places, experiencing different cultures, and collecting memories along the way.</p>
+        </article>
+      </div>
+
+      <!-- Record player pop-up: edit the song list in script.js (search for "TUNES") -->
+      <dialog class="cert-dialog tunes-dialog" id="tunes-dialog" aria-labelledby="tunes-title">
+        <form method="dialog"><button class="cert-close" aria-label="Close record player">×</button></form>
+        <p class="tunes-kicker">Now spinning</p>
+        <h3 id="tunes-title">My current favorite tunes</h3>
+        <p class="tunes-help">Pick a record from either side, then drag the needle onto the vinyl to play.</p>
+        <div class="tunes-stage">
+          <div class="crate crate-left"></div>
+          <div class="turntable-wrap">
+            <svg class="turntable" viewBox="0 0 400 340" role="img" aria-label="Record player">
+              <defs>
+                <linearGradient id="tt-plinth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde4ee" /><stop offset="1" stop-color="#f4bfd3" /></linearGradient>
+                <radialGradient id="tt-vinyl"><stop offset=".3" stop-color="#3a2731" /><stop offset="1" stop-color="#140d11" /></radialGradient>
+                <clipPath id="tt-label-clip"><circle cx="170" cy="170" r="50" /></clipPath>
+              </defs>
+              <rect x="6" y="6" width="388" height="328" rx="26" fill="url(#tt-plinth)" stroke="#efc3d4" stroke-width="2" />
+              <circle cx="170" cy="170" r="152" fill="#e9a9c2" opacity=".55" />
+              <g class="vinyl">
+                <circle cx="170" cy="170" r="140" fill="url(#tt-vinyl)" />
+                <g fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1.2">
+                  <circle cx="170" cy="170" r="130" /><circle cx="170" cy="170" r="119" /><circle cx="170" cy="170" r="108" />
+                  <circle cx="170" cy="170" r="97" /><circle cx="170" cy="170" r="86" /><circle cx="170" cy="170" r="72" />
+                </g>
+                <circle class="label-bg" cx="170" cy="170" r="50" fill="#c93f74" />
+                <image class="label-art" x="120" y="120" width="100" height="100" clip-path="url(#tt-label-clip)" preserveAspectRatio="xMidYMid slice" />
+                <path d="M170 128 l4 9 -8 0z" fill="rgba(255,255,255,.5)" />
+                <circle cx="170" cy="170" r="5" fill="#fff" />
+              </g>
+              <path d="M62 118 A 118 118 0 0 1 118 62" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="10" stroke-linecap="round" pointer-events="none" />
+              <circle class="led" cx="36" cy="306" r="6" />
+              <circle cx="330" cy="306" r="11" fill="#fff" stroke="#e9a9c2" stroke-width="3" />
+              <circle cx="364" cy="306" r="11" fill="#fff" stroke="#e9a9c2" stroke-width="3" />
+              <rect x="356" y="232" width="14" height="22" rx="4" fill="#fff" stroke="#e9a9c2" stroke-width="2" />
+              <g class="tonearm" tabindex="-1">
+                <line x1="345" y1="55" x2="345" y2="262" stroke="transparent" stroke-width="44" />
+                <rect x="335" y="18" width="20" height="18" rx="5" fill="#8a4fb8" />
+                <line x1="345" y1="55" x2="345" y2="258" stroke="#d8ccd2" stroke-width="7" stroke-linecap="round" />
+                <circle cx="345" cy="55" r="22" fill="#fff" stroke="#e9a9c2" stroke-width="3" />
+                <circle cx="345" cy="55" r="9" fill="#c93f74" />
+                <rect x="333" y="252" width="24" height="32" rx="6" fill="#c93f74" />
+                <line x1="345" y1="284" x2="345" y2="291" stroke="#2e1a24" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+            </svg>
+            <div class="tunes-now" aria-live="polite"><strong class="now-title">Loading records…</strong><span class="now-artist"></span></div>
+            <button type="button" class="tunes-play" disabled>▶ Drop the needle</button>
+          </div>
+          <div class="crate crate-right"></div>
+        </div>
+        <p class="tunes-note">Plays 30-second previews from Apple Music.</p>
+        <audio class="tunes-audio" preload="none"></audio>
+      </dialog>
+    </section>
+
+    <!-- Conversation: visitor -->
+    <div class="bridge visitor">
+      <div class="bubble-wrap" data-reveal="pop">
+        <span class="who">You</span>
         <p class="bubble" data-type>This is great. How can I get in touch?</p>
       </div>
     </div>
 
-    <!-- ========== CHAPTER 7: CONTACT ========== -->
+    <!-- ========== CHAPTER 8: CONTACT ========== -->
     <section id="contact" class="section contact">
-      <p class="chapter thread-anchor" data-reveal="fade"><span>Chapter 07</span> Your turn</p>
+      <p class="chapter thread-anchor" data-reveal="fade"><span>Chapter 08</span> Your turn</p>
       <h2 data-reveal="words">Let's write the next chapter together.</h2>
       <p data-reveal="up">Open to opportunities and collaborations. The fastest way to reach me is email.</p>
       <div class="hero-actions" data-reveal="up">
