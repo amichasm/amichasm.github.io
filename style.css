@@ -560,6 +560,45 @@ main {
 .timeline h3 { margin: 6px 0 4px; }
 .timeline p { color: var(--muted); }
 
+/* Timeline groups: each area gets its own colour */
+.g-tech { --g: var(--purple); --g-soft: #f1e7f8; }
+.g-community { --g: var(--accent); --g-soft: var(--accent-soft); }
+.g-work { --g: var(--econ); --g-soft: #fbeae2; }
+
+.tl-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 30px; }
+.tl-key {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font-family: inherit; font-size: .88rem; font-weight: 600; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 7px 16px;
+  transition: background .25s, color .25s, border-color .25s, translate .25s var(--ease);
+}
+.tl-key[class*="g-"]::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--g); transition: background .25s; }
+.tl-key:hover { translate: 0 -2px; border-color: var(--g, var(--accent)); }
+.tl-key.active { background: var(--g, var(--accent)); border-color: var(--g, var(--accent)); color: #fff; }
+.tl-key.active::before { background: #fff; }
+.tl-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.timeline li[data-group] {
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--g);
+  border-radius: 16px; padding: 18px 22px; margin-bottom: 22px; box-shadow: var(--shadow);
+  transition: opacity .9s var(--ease), transform .9s var(--ease), filter .4s, translate .3s var(--ease), box-shadow .3s;
+}
+.timeline li[data-group]:last-child { margin-bottom: 0; }
+.timeline li[data-group]:hover { translate: 4px 0; box-shadow: var(--shadow-hover); }
+.timeline li[data-group]::before { left: -48px; top: 22px; }
+.timeline li[data-group].reached::before { background: var(--g); box-shadow: 0 0 0 2px var(--g); }
+.tl-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.timeline li[data-group] .when { color: var(--g); }
+.tl-tag {
+  background: var(--g-soft); color: var(--g); border-radius: 999px; padding: 3px 11px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.js .timeline li[data-group][data-reveal] {
+  transition: opacity .9s var(--ease), transform .9s var(--ease), filter .4s, translate .3s var(--ease), box-shadow .3s;
+}
+.js .timeline.is-filtered li.dim[data-group][data-reveal] { opacity: .3; filter: grayscale(.8); }
+.timeline.is-filtered li.dim:hover { translate: none; }
+
 /* Contact */
 .contact { text-align: center; padding-bottom: 120px; }
 /* Centered chapter: pin its dot to the thread instead of beside the label */

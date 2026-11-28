@@ -636,6 +636,22 @@
     dlg.addEventListener("close", () => $$("iframe[data-src]", dlg).forEach((f) => f.removeAttribute("src")));
   });
 
+  /* ---------- Journey: highlight one area of experience at a time ---------- */
+  const tlKeys = $$(".tl-key");
+  const timeline = $(".timeline");
+  tlKeys.forEach((key) => {
+    key.addEventListener("click", () => {
+      const g = key.dataset.group;
+      tlKeys.forEach((k) => {
+        const on = k === key;
+        k.classList.toggle("active", on);
+        k.setAttribute("aria-pressed", on);
+      });
+      timeline.classList.toggle("is-filtered", g !== "all");
+      $$("li[data-group]", timeline).forEach((li) => li.classList.toggle("dim", g !== "all" && li.dataset.group !== g));
+    });
+  });
+
   /* ---------- Contact: little hearts float up from "Email me" ---------- */
   const heartBtn = $(".heart-btn");
   if (heartBtn && hasD3 && !reduce) {
