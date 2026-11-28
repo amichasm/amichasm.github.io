@@ -5,15 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Amy | Computer Science · Harvard College</title>
   <meta name="description" content="Portfolio of Amy, a Computer Science student at Harvard College with a secondary in Economics: projects, design work, and experience." />
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    (function () {
+      var r = document.documentElement; r.classList.add("js");
+      // Intro screen shows once per visit
+      var seen = false;
+      try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
+      if (!seen) r.classList.add("splash-on");
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261128c" />
+  <link rel="stylesheet" href="style.css?v=20261128d" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="script.js?v=20261128c" defer></script>
+  <script src="script.js?v=20261128d" defer></script>
 </head>
 <body>
+  <!-- ========== INTRO SCREEN: "still in progress" note (edit or delete this block when the site is done) ========== -->
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+    <div class="splash-card">
+      <span class="splash-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 14c-4-3-10-4-16-3v24c6-1 12 0 16 3 4-3 10-4 16-3V11c-6-1-12 0-16 3z" /><path d="M24 14v24" /><path class="spark" d="M38 3l1.2 3.3L42.5 7.5l-3.3 1.2L38 12l-1.2-3.3L33.5 7.5l3.3-1.2z" /></svg>
+      </span>
+      <p class="splash-kicker"><span class="splash-dot"></span>Always growing</p>
+      <h2 id="splash-title">Welcome to my portfolio.</h2>
+      <p class="splash-sub">Here's the story so far. I'm always adding new projects and chapters, so keep an eye out for what's next!</p>
+      <svg class="splash-pen" viewBox="0 0 240 36" aria-hidden="true"><path d="M6 26 C 46 4, 84 34, 122 18 S 196 6, 234 20" /></svg>
+      <button type="button" class="splash-enter">Start exploring <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var r = document.documentElement, splash = document.getElementById("splash");
+      if (!r.classList.contains("splash-on")) { splash.remove(); return; }
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, done = false;
+      function enter() {
+        if (done) return; done = true;
+        try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+        splash.classList.add("out");
+        r.classList.remove("splash-on");
+        setTimeout(function () { splash.remove(); }, 900);
+      }
+      splash.querySelector(".splash-enter").addEventListener("click", enter);
+      splash.addEventListener("click", function (e) { if (e.target === splash) enter(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Enter") enter(); });
+      setTimeout(enter, reduce ? 2500 : 3600);
+    })();
+  </script>
+
   <div class="progress" aria-hidden="true"><span></span></div>
 
   <!-- ========== NAV ========== -->

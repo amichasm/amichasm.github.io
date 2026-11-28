@@ -716,3 +716,63 @@ main {
   .carousel-btn { display: none; }
   .graph-hint { display: none; }
 }
+
+/* ========== Intro screen ("still in progress") ========== */
+.splash { display: none; }
+.js.splash-on body { overflow: hidden; }
+.js .splash {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px;
+  background:
+    radial-gradient(60% 50% at 20% 15%, var(--glow), transparent 70%),
+    radial-gradient(50% 45% at 85% 85%, var(--purple-soft), transparent 70%),
+    var(--bg);
+  transition: opacity .7s var(--ease), translate .8s var(--ease);
+}
+.js .splash.out { opacity: 0; translate: 0 -40px; pointer-events: none; }
+.splash-card {
+  max-width: 460px; text-align: center; display: grid; justify-items: center; gap: 12px;
+  background: rgba(255, 255, 255, .78); backdrop-filter: blur(6px);
+  border: 1px solid var(--border); border-radius: 28px; padding: 36px 32px 30px; box-shadow: var(--shadow-hover);
+}
+.splash-icon {
+  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-soft); box-shadow: 0 0 0 6px rgba(252, 232, 240, .5);
+}
+.splash-icon svg { width: 42px; height: 42px; overflow: visible; }
+.splash-icon path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.splash-icon .spark { fill: var(--purple); stroke: none; transform-origin: 38px 7.5px; }
+.js:not(.reduce) .splash-icon .spark { animation: splashTwinkle 1.8s ease-in-out infinite; }
+@keyframes splashTwinkle { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .55; opacity: .5; } }
+.splash-kicker {
+  display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 0;
+  background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 5px 14px;
+  font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+}
+.splash-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: splashPulse 1.6s ease-in-out infinite; }
+.splash h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 5vw, 2.2rem); line-height: 1.15; margin: 4px 0 0; }
+.splash-sub { color: var(--muted); margin: 0; }
+.splash-pen { width: 200px; height: 30px; overflow: visible; }
+.splash-pen path {
+  fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 260; stroke-dashoffset: 260; animation: splashDraw 3.2s var(--ease) .5s forwards;
+}
+.splash-enter {
+  font-family: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+  background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 24px;
+  box-shadow: var(--shadow); transition: background .25s, translate .25s var(--ease);
+}
+.splash-enter:hover { background: var(--accent-dark); translate: 0 -2px; }
+.splash-enter:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.splash-enter span { display: inline-block; transition: translate .25s var(--ease); }
+.splash-enter:hover span { translate: 3px 0; }
+.js:not(.reduce) .splash-card > * { animation: popIn .6s var(--ease-pop) both; }
+.js:not(.reduce) .splash-card > :nth-child(2) { animation-delay: .12s; }
+.js:not(.reduce) .splash-card > :nth-child(3) { animation-delay: .24s; }
+.js:not(.reduce) .splash-card > :nth-child(4) { animation-delay: .36s; }
+.js:not(.reduce) .splash-card > .splash-pen { animation: none; }
+.js:not(.reduce) .splash-card > .splash-enter { animation-delay: .6s; }
+/* Hold the hero's entrance until the intro lifts */
+.js.splash-on .hero, .js.splash-on .hero * { animation-play-state: paused !important; }
+@keyframes splashPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 63, 116, .45); } 50% { box-shadow: 0 0 0 6px rgba(201, 63, 116, 0); } }
+@keyframes splashDraw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .splash-pen path { animation: none; stroke-dashoffset: 0; } }
