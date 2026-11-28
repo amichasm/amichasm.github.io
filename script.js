@@ -612,7 +612,7 @@
     }, { threshold: 0.2 }).observe(el);
 
     if ("ResizeObserver" in window) {
-      new ResizeObserver(() => { layout(); if (started) sim.alpha(0.5).restart(); else render(); }).observe(el);
+      new ResizeObserver(() => { measure(); layout(); if (started) sim.alpha(0.5).restart(); else render(); }).observe(el);
     }
   }
   skillGraph();
