@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261128m" />
+  <link rel="stylesheet" href="style.css?v=20261128n" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="script.js?v=20261128m" defer></script>
+  <script src="script.js?v=20261128n" defer></script>
 </head>
 <body>
   <!-- ========== INTRO SCREEN: "still in progress" note (edit or delete this block when the site is done) ========== -->
@@ -593,8 +593,44 @@
           <p class="interest-kicker">Adventure</p>
           <h3>Traveling</h3>
           <p>I love exploring new places, experiencing different cultures, and collecting memories along the way.</p>
+          <button type="button" class="tunes-open travel-open" data-dialog="travel-dialog" aria-haspopup="dialog" aria-controls="travel-dialog"><span aria-hidden="true">✈️</span> Travel with me! Explore the globe</button>
         </article>
       </div>
+
+      <!-- Travel globe pop-up: edit the places in script.js (search for "PLACES"); photos go in images/travel/ -->
+      <dialog class="cert-dialog travel-dialog" id="travel-dialog" aria-labelledby="travel-title">
+        <form method="dialog"><button class="cert-close" aria-label="Close travel globe">×</button></form>
+        <p class="travel-kicker">Now boarding</p>
+        <h3 id="travel-title">Travel with me!</h3>
+        <p class="travel-help">Drag to spin the globe and pinch or scroll to zoom. Tap a glowing pin to fly there and see photos from the trip.</p>
+        <div class="travel-stage">
+          <div class="globe-wrap">
+            <svg class="globe" viewBox="0 0 500 500" role="img" aria-label="Interactive globe of places I've traveled"></svg>
+            <div class="globe-zoom">
+              <button type="button" class="gz-in" aria-label="Zoom in">+</button>
+              <button type="button" class="gz-out" aria-label="Zoom out">−</button>
+              <button type="button" class="gz-home" aria-label="Fly back home">⌂</button>
+            </div>
+            <p class="globe-tip" aria-hidden="true"></p>
+          </div>
+          <aside class="trip" aria-live="polite">
+            <div class="trip-empty">
+              <span class="trip-empty-icon" aria-hidden="true">🧳</span>
+              <h4>Where to next?</h4>
+              <p>Tap a glowing pin on the globe or choose a stop below. I'll fly you there!</p>
+            </div>
+            <div class="trip-card" hidden>
+              <p class="trip-when"></p>
+              <h4 class="trip-name"></h4>
+              <p class="trip-caption"></p>
+              <div class="trip-photos"></div>
+            </div>
+          </aside>
+        </div>
+        <div class="trip-stops" aria-label="Stops"></div>
+        <p class="travel-legend"><span><i class="lg-on"></i>Places I've been</span><span><i class="lg-home"></i>Home base</span></p>
+        <div class="trip-lightbox" hidden><img alt="" /></div>
+      </dialog>
 
       <!-- Record player pop-up: edit the song list in script.js (search for "TUNES") -->
       <dialog class="cert-dialog tunes-dialog" id="tunes-dialog" aria-labelledby="tunes-title">

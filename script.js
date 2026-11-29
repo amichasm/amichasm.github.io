@@ -939,6 +939,305 @@
     });
   }
 
+  /* ---------- Beyond: "Travel with me" globe ----------
+     To add a trip, copy a line in PLACES:
+       name, where (country or state), coords: [longitude, latitude], when, caption,
+       photos: ["images/travel/your-photo.jpg", ...]
+     Places with photos glow and fly you there; places with no photos yet show as small white dots. */
+  const HOME = { name: "Cambridge, MA", where: "Home base", coords: [-71.1167, 42.377], when: "Home base",
+    caption: "Home base for now, at Harvard. Every trip starts (and ends) here.", photos: [] };
+  // label = what the pin and stop button say (the country, or the city for U.S. trips)
+  // name = the city, shown when someone clicks the pin
+  const PLACES = [
+    { label: "New York City", name: "New York City", where: "New York, USA", coords: [-74.006, 40.7128], when: "", caption: "", photos: [] },
+    { label: "Chicago", name: "Chicago", where: "Illinois, USA", coords: [-87.6298, 41.8781], when: "", caption: "", photos: [] },
+    { label: "Canada", name: "Niagara Falls", where: "Ontario, Canada", coords: [-79.0849, 43.0896], when: "", caption: "", photos: [] },
+    { label: "Mexico", name: "Cancún", where: "Mexico", coords: [-86.8515, 21.1619], when: "", caption: "", photos: [] },
+    { label: "Puerto Rico", name: "San Juan", where: "Puerto Rico", coords: [-66.1057, 18.4655], when: "", caption: "", photos: [] },
+    { label: "Dominican Republic", name: "Punta Cana", where: "Dominican Republic", coords: [-68.3725, 18.582], when: "", caption: "", photos: [] },
+    { label: "Ecuador", name: "Cuenca", where: "Ecuador", coords: [-79.0059, -2.9001], when: "", caption: "", photos: [] },
+    { label: "Galápagos Islands", name: "Galápagos Islands", where: "Ecuador", coords: [-90.3133, -0.7432], when: "", caption: "", photos: [] },
+    { label: "Peru", name: "Peru", where: "South America", coords: [-77.0428, -12.0464], when: "", caption: "", photos: [] },
+    // A dream trip? Add it with someday: true and it shows as a small white dot, e.g.
+    // { label: "Japan", name: "Tokyo", where: "Japan", coords: [139.6917, 35.6895], someday: true },
+  ];
+
+  const travelDlg = $("#travel-dialog");
+  if (travelDlg && hasD3) {
+    const W = 500, R = 228, K_MAX = 8, K_ARRIVE = 3.4;
+    const svgEl = $(".globe", travelDlg);
+    const svg = d3.select(svgEl);
+    const tip = $(".globe-tip", travelDlg);
+    const stopsEl = $(".trip-stops", travelDlg);
+    const emptyEl = $(".trip-empty", travelDlg);
+    const cardEl = $(".trip-card", travelDlg);
+    const lightbox = $(".trip-lightbox", travelDlg);
+    const all = [HOME, ...PLACES];
+    const canVisit = (p) => !p.someday;
+    const lbl = (p) => p.label || p.name;
+
+    let rot = [-HOME.coords[0] + 25, -HOME.coords[1] + 12, 0];
+    let k = 1;
+    let plane = HOME.coords.slice();
+    let heading = 0;
+    let flying = false;
+    let route = null;   // { from, to, now } while flying
+    const trails = [];  // finished flights
+    let current = null;
+    let land = null;
+
+    const proj = d3.geoOrthographic().translate([W / 2, W / 2]).clipAngle(90).precision(0.4);
+    const path = d3.geoPath(proj);
+    const center = () => [-rot[0], -rot[1]];
+    const onFront = (c) => d3.geoDistance(c, center()) < Math.PI / 2 - 0.03;
+
+    const defs = svg.append("defs");
+    const og = defs.append("radialGradient").attr("id", "globe-ocean").attr("cx", "38%").attr("cy", "32%");
+    og.append("stop").attr("offset", "0").attr("stop-color", "#ffffff");
+    og.append("stop").attr("offset", "1").attr("stop-color", "#fbdde8");
+    const hg = defs.append("radialGradient").attr("id", "globe-halo");
+    hg.append("stop").attr("offset", ".8").attr("stop-color", "#f7b8cf").attr("stop-opacity", ".55");
+    hg.append("stop").attr("offset", "1").attr("stop-color", "#f7b8cf").attr("stop-opacity", "0");
+
+    const halo = svg.append("circle").attr("class", "halo").attr("cx", W / 2).attr("cy", W / 2);
+    const ocean = svg.append("path").attr("class", "ocean").datum({ type: "Sphere" });
+    const grat = svg.append("path").attr("class", "graticule").datum(d3.geoGraticule10());
+    const landG = svg.append("g");
+    const trailP = svg.append("path").attr("class", "trail");
+    const aheadP = svg.append("path").attr("class", "route-ahead");
+    const doneP = svg.append("path").attr("class", "route-done");
+    const planeG = svg.append("g").attr("class", "plane").attr("aria-hidden", "true");
+    const pinsG = svg.append("g"); // pins sit above the plane so a landed plane never hides them
+    const PLANE = "M15 0L5-2.2-1.5-12H-5L-1.2-2.2H-8.5L-11.5-6.5H-14L-12 0-14 6.5H-11.5L-8.5 2.2H-1.2L-5 12H-1.5L5 2.2Z";
+    planeG.append("path").attr("class", "shadow").attr("d", PLANE);
+    const planeBody = planeG.append("path").attr("d", PLANE);
+
+    // Pins
+    const pins = pinsG.selectAll("g").data(all).join("g")
+      .attr("class", (d) => `gpin ${d === HOME ? "gpin-home gpin-on" : canVisit(d) ? "gpin-on" : "gpin-off"}`);
+    pins.filter((d) => canVisit(d))
+      .attr("tabindex", 0).attr("role", "button")
+      .attr("aria-label", (d) => (d === HOME ? `Fly home to ${d.name}` : `Fly to ${lbl(d)} and see photos`))
+      .append("circle").attr("class", "ring").attr("r", 8);
+    pins.append("circle").attr("class", "dot").attr("r", (d) => (canVisit(d) ? 7 : 4.5));
+    pins.filter((d) => d !== HOME).append("text").attr("x", 12).attr("y", 4).text(lbl);
+
+    const showTip = (d, ev) => {
+      const box = svgEl.getBoundingClientRect(), wrap = svgEl.parentElement.getBoundingClientRect();
+      const [x, y] = proj(d.coords);
+      tip.textContent = d === HOME ? `${d.name} · Home base` : canVisit(d) ? `${lbl(d)} · Tap to fly here` : `${lbl(d)} · Someday!`;
+      tip.style.left = `${box.left - wrap.left + (x / W) * box.width}px`;
+      tip.style.top = `${box.top - wrap.top + (y / W) * box.height}px`;
+      tip.classList.add("show");
+    };
+    const hideTip = () => tip.classList.remove("show");
+    pins.on("pointerenter focus", (ev, d) => showTip(d, ev)).on("pointerleave blur", hideTip);
+    pins.filter((d) => canVisit(d))
+      .on("click", (ev, d) => { ev.stopPropagation(); flyTo(d); })
+      .on("keydown", (ev, d) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); flyTo(d); } });
+
+    function render() {
+      proj.scale(R * k).rotate(rot);
+      halo.attr("r", R * k + 16);
+      ocean.attr("d", path);
+      grat.attr("d", path);
+      if (land) land.attr("d", path);
+      trailP.attr("d", trails.length ? path({ type: "MultiLineString", coordinates: trails }) : null);
+      aheadP.attr("d", route ? path({ type: "LineString", coordinates: [route.from, route.to] }) : null);
+      doneP.attr("d", route ? path({ type: "LineString", coordinates: [route.from, route.now] }) : null);
+      // Place each label to the right, else the left, else above/below, else hide it (no overlaps)
+      const boxes = [];
+      const hit = (b) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+      const order = pins.nodes().map((n) => [n, n.__data__]).sort((a, b) => (b[1] === current) - (a[1] === current));
+      order.forEach(([node, d]) => {
+        const vis = onFront(d.coords);
+        node.style.display = vis ? "" : "none";
+        if (!vis) return;
+        const [x, y] = proj(d.coords);
+        node.setAttribute("transform", `translate(${x},${y})`);
+        boxes.push([x - 8, y - 8, x + 8, y + 8]);
+      });
+      order.forEach(([node, d]) => {
+        const label = node.querySelector("text");
+        if (!label || node.style.display === "none") return;
+        const [x, y] = proj(d.coords);
+        const w = lbl(d).length * 7 + 4;
+        const spots = [
+          [12, 4, "start", [x + 10, y - 8, x + 12 + w, y + 7]],
+          [-12, 4, "end", [x - 12 - w, y - 8, x - 10, y + 7]],
+          [0, -14, "middle", [x - w / 2, y - 26, x + w / 2, y - 10]],
+          [0, 22, "middle", [x - w / 2, y + 10, x + w / 2, y + 26]],
+        ];
+        const spot = spots.find((sp) => !hit(sp[3]) && sp[3][0] > 0 && sp[3][2] < W);
+        label.style.display = spot ? "" : "none";
+        if (!spot) return;
+        label.setAttribute("x", spot[0]); label.setAttribute("y", spot[1]); label.setAttribute("text-anchor", spot[2]);
+        boxes.push(spot[3]);
+      });
+      const pv = onFront(plane);
+      planeG.style("display", pv ? null : "none");
+      if (pv) {
+        const [x, y] = proj(plane);
+        const lift = route ? 1 + 0.45 * Math.sin(Math.PI * route.t) : 1;
+        planeBody.attr("transform", `translate(${x},${y - (lift - 1) * 16}) rotate(${heading}) scale(${1.15 * lift})`);
+        planeG.select(".shadow").attr("transform", `translate(${x + 3},${y + 4}) rotate(${heading}) scale(1.1)`).style("opacity", route ? 1 - route.lift : 1);
+      }
+    }
+
+    // Drag to spin, pinch/scroll to zoom
+    let prev = d3.zoomIdentity;
+    const zoom = d3.zoom().scaleExtent([1, K_MAX]).clickDistance(5)
+      .on("start", hideTip)
+      .on("zoom", (e) => {
+        const t = e.transform;
+        if (flying) { prev = t; return; }
+        const se = e.sourceEvent;
+        if (se && /move/.test(se.type)) {
+          const deg = 57.3 / (R * k);
+          rot[0] += (t.x - prev.x) * deg;
+          rot[1] = clamp(rot[1] - (t.y - prev.y) * deg, -80, 80);
+        }
+        prev = t;
+        k = t.k;
+        render();
+      });
+    svg.call(zoom).on("dblclick.zoom", null);
+    const syncZoom = () => { prev = d3.zoomIdentity.scale(k); svg.call(zoom.transform, prev); };
+    const zoomBy = (f) => {
+      if (flying) return;
+      const k0 = k, k1 = clamp(k * f, 1, K_MAX);
+      d3.transition().duration(reduce ? 0 : 450).ease(d3.easeCubicOut)
+        .tween("zoom", () => (t) => { k = k0 + (k1 - k0) * t; render(); })
+        .on("end", syncZoom);
+    };
+    $(".gz-in", travelDlg).addEventListener("click", () => zoomBy(1.6));
+    $(".gz-out", travelDlg).addEventListener("click", () => zoomBy(1 / 1.6));
+    $(".gz-home", travelDlg).addEventListener("click", () => flyTo(HOME));
+
+    // Fly the plane along the great circle, with the globe following it, then zoom in
+    function flyTo(place) {
+      if (flying) return;
+      hideTip();
+      const from = plane.slice(), to = place.coords.slice();
+      const dist = d3.geoDistance(from, to);
+      const along = d3.geoInterpolate(from, to);
+      const c0 = center(), k0 = k;
+      const kCruise = dist > 0.5 ? 1 : Math.min(k0, 1.8);
+      const dur = reduce ? 0 : (dist < 0.001 ? 900 : 1700 + dist * 1300);
+      flying = true;
+      if (dist > 0.001) route = { from, to, now: from, t: 0, lift: 0 };
+      markActive(place);
+      const step = (t) => {
+        const e = d3.easeCubicInOut(t);
+        const p = dist > 0.001 ? along(e) : to;
+        if (dist > 0.001) {
+          const e0 = Math.min(e, 0.99);
+          const a = proj(along(e0)), b = proj(along(e0 + 0.01));
+          if (a && b && (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) > 0.05)) heading = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+          route.now = p; route.t = t; route.lift = Math.sin(Math.PI * t) * 0.8;
+        }
+        plane = p;
+        const c = d3.geoInterpolate(c0, p)(Math.min(1, t / 0.3));
+        rot = [-c[0], -c[1], 0];
+        k = t < 0.5 ? k0 + (kCruise - k0) * d3.easeCubicOut(t / 0.5) : kCruise + (K_ARRIVE - kCruise) * d3.easeCubicInOut((t - 0.5) / 0.5);
+        render();
+      };
+      const finish = () => {
+        step(1);
+        if (route) { trails.push([route.from, route.to]); route = null; }
+        flying = false;
+        syncZoom();
+        render();
+        showTrip(place);
+      };
+      if (dur === 0) { finish(); return; }
+      const timer = d3.timer((ms) => {
+        const t = Math.min(1, ms / dur);
+        step(t);
+        if (t >= 1) { timer.stop(); finish(); }
+      });
+    }
+
+    function markActive(place) {
+      current = place;
+      pins.classed("active", (d) => d === place);
+      $$("button", stopsEl).forEach((b, i) => b.setAttribute("aria-pressed", all[i] === place));
+    }
+
+    function showTrip(place) {
+      emptyEl.hidden = true;
+      cardEl.hidden = false;
+      $(".trip-when", cardEl).textContent = [place.where, place.when].filter(Boolean).join(" · ");
+      $(".trip-name", cardEl).textContent = place.name;
+      $(".trip-caption", cardEl).textContent = place.caption || "";
+      const box = $(".trip-photos", cardEl);
+      box.innerHTML = "";
+      (place.photos || []).forEach((src, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.style.setProperty("--i", i);
+        b.setAttribute("aria-label", `View ${place.name} photo ${i + 1} larger`);
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = `${place.name}, photo ${i + 1}`;
+        img.loading = "lazy";
+        img.addEventListener("error", () => b.remove()); // a missing file just doesn't show
+        b.addEventListener("click", () => { $("img", lightbox).src = src; $("img", lightbox).alt = img.alt; lightbox.hidden = false; });
+        b.appendChild(img);
+        box.appendChild(b);
+      });
+      if (!(place.photos || []).length && place !== HOME) {
+        const soon = document.createElement("p");
+        soon.className = "photo-soon";
+        soon.textContent = "📷 Photos from this trip are coming soon!";
+        box.appendChild(soon);
+      }
+      cardEl.classList.remove("in"); void cardEl.offsetWidth; cardEl.classList.add("in");
+    }
+    lightbox.addEventListener("click", () => { lightbox.hidden = true; });
+    travelDlg.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !lightbox.hidden) { e.preventDefault(); lightbox.hidden = true; }
+    });
+
+    // Stops: one chip per place (keyboard and screen-reader friendly too)
+    all.forEach((d) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = d === HOME ? "🏠 Home" : lbl(d);
+      if (canVisit(d)) b.addEventListener("click", () => flyTo(d));
+      else { b.disabled = true; b.title = "Someday!"; }
+      b.setAttribute("aria-pressed", "false");
+      stopsEl.appendChild(b);
+    });
+
+    render();
+
+    // The map only loads the first time someone opens the globe
+    let loading = false;
+    const loadScript = (src) => new Promise((ok, fail) => {
+      const sc = document.createElement("script");
+      sc.src = src; sc.onload = ok; sc.onerror = fail;
+      document.head.appendChild(sc);
+    });
+    const loadMap = async () => {
+      if (loading) return;
+      loading = true;
+      try {
+        if (!window.topojson) await loadScript("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js");
+        const world = await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json");
+        const countries = topojson.feature(world, world.objects.countries).features;
+        const visited = PLACES.filter(canVisit).concat(HOME);
+        land = landG.selectAll("path").data(countries).join("path")
+          .attr("class", (f) => (visited.some((p) => d3.geoContains(f, p.coords)) ? "land visited" : "land"));
+        render();
+      } catch (err) {
+        loading = false; // try again next time it opens
+      }
+    };
+    $$('[data-dialog="travel-dialog"]').forEach((b) => b.addEventListener("click", loadMap));
+    travelDlg.addEventListener("close", () => { lightbox.hidden = true; hideTip(); });
+  }
+
   /* ---------- Instagram carousels: arrows scroll one "page" of posts ---------- */
   $$(".carousel").forEach((carousel) => {
     const track = $(".carousel-track", carousel);
